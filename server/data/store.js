@@ -7,8 +7,8 @@ const dataDir = process.env.DATA_DIR || path.join(root, 'data');
 const storePath = path.join(dataDir, 'inventory.json');
 export const BLOOD_GROUPS = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
 export const users = {
-  admin: { password: 'admin123', role: 'admin', name: 'Olivia Chen' },
-  user: { password: 'user123', role: 'user', name: 'Jordan Lee' },
+  admin: { password: process.env.ADMIN_PASSWORD || 'admin123', role: 'admin', name: 'Olivia Chen' },
+  user: { password: process.env.USER_PASSWORD || 'user123', role: 'user', name: 'Jordan Lee' },
 };
 const seed = () => ({ inventory: BLOOD_GROUPS.slice(0, 7).map((group, i) => ({ id: `blood-${group.toLowerCase().replace('+','pos').replace('-','neg')}`, group, units: [42,18,36,12,29,9,22,7][i], threshold: [25,20,20,15,18,12,12,10][i], updatedAt: new Date().toISOString() })), requests: [] });
 export const db = { inventory: [], requests: [] };

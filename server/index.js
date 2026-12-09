@@ -2,6 +2,15 @@ import { createServer } from 'node:http';
 import { routes } from './routes/index.js';
 import { loadStore } from './data/store.js';
 import { jsonBody, bodyErrorHandler, requestLogger, sendJson } from './middleware/http.js';
+
+if (process.env.NODE_ENV === 'production') {
+  const authSecret = process.env.AUTH_SECRET || '';
+  const passwords = [process.env.ADMIN_PASSWORD || '', process.env.USER_PASSWORD || ''];
+  if (Buffer.byteLength(authSecret) < 32) throw new Error('Production requires AUTH_SECRET with at least 32 bytes.');
+  if (passwords.some(password => password.length < 12)) throw new Error('Production requires ADMIN_PASSWORD and USER_PASSWORD of at least 12 characters.');
+  if (passwords[0] === passwords[1]) throw new Error('Production admin and user passwords must be different.');
+}
+
 const ready = loadStore();
 const response = (res, status, payload) => sendJson(res, status, payload);
 function matchRoute(method, pathname) {
@@ -29,7 +38,7 @@ export const server = createServer(async (req, res) => {
   await ready;
   requestLogger(req, res, () => {});
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-allow-headers': 'content-type,x-user' });
+    res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-allow-headers': 'content-type,authorization,x-user' });
     return res.end();
   }
   const url = new URL(req.url, 'http://localhost');
