@@ -1,24 +1,5 @@
 services:
   - type: web
-    name: bloodline-api
-    runtime: node
-    plan: free
-    buildCommand: npm install --omit=dev
-    startCommand: npm start
-    healthCheckPath: /api/health
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: DATA_DIR
-        value: /tmp/bloodline-data
-      - key: AUTH_SECRET
-        generateValue: true
-      - key: ADMIN_PASSWORD
-        sync: false
-      - key: USER_PASSWORD
-        sync: false
-
-  - type: web
     name: bloodline-frontend
     runtime: static
     rootDir: frontend
@@ -26,10 +7,7 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: bloodline-api
-          property: host
+        value: https://bloodline-inventory-api.onrender.com
     routes:
       - type: rewrite
         source: /*

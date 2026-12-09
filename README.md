@@ -82,7 +82,9 @@ Import `postman_collection.json` and run its five requests in order to exercise 
 
 ## Render deployment
 
-The root `render.yaml` defines the API web service and React static site. Configure unique `ADMIN_PASSWORD` and `USER_PASSWORD` values (at least 12 characters each) when creating the Blueprint; Render generates `AUTH_SECRET`. The current JSON store uses Render's ephemeral filesystem, so inventory and requests can reset on service restarts or redeploys.
+The root `render.yaml` defines only the React static site so it reuses the existing `bloodline-inventory-api` service instead of creating a duplicate API. The frontend is configured to call `https://bloodline-inventory-api.onrender.com`.
+
+Before deploying, make sure the existing API service has `AUTH_SECRET` (at least 32 bytes), `ADMIN_PASSWORD`, and `USER_PASSWORD` (each at least 12 characters and different) configured in Render's environment settings. Render sets `NODE_ENV=production` for Node services, so the API rejects legacy `x-user` identity headers and requires these production credentials. Never use the local demo passwords in production. The current JSON store uses Render's ephemeral filesystem, so inventory and requests can reset on service restarts or redeploys.
 
 ## Tests
 
