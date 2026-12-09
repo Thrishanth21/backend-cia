@@ -1,0 +1,39 @@
+{
+  "info": {
+    "name": "Bloodline API - Top 5 Demo",
+    "description": "Five Postman requests to demonstrate login and inventory GET, POST, PUT and DELETE. Run in order. The create request saves inventoryId for update and delete.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key":"baseUrl","value":"http://localhost:3001"},
+    {"key":"inventoryId","value":""}
+  ],
+  "item": [
+    {
+      "name":"1. Admin login",
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}","options":{"raw":{"language":"json"}}},"url":{"raw":"{{baseUrl}}/api/auth/login","host":["{{baseUrl}}"],"path":["api","auth","login"]}},
+      "response":[]
+    },
+    {
+      "name":"2. View inventory (GET)",
+      "request":{"method":"GET","header":[{"key":"x-user","value":"admin"}],"url":{"raw":"{{baseUrl}}/api/inventory","host":["{{baseUrl}}"],"path":["api","inventory"]}},
+      "response":[]
+    },
+    {
+      "name":"3. Create inventory (POST)",
+      "event":[{"listen":"test","script":{"type":"text/javascript","exec":["if (pm.response.code === 201) {","  const createdItem = pm.response.json();","  pm.collectionVariables.set('inventoryId', createdItem.id);","  console.log('Saved inventoryId:', createdItem.id);","}"]}}],
+      "request":{"method":"POST","header":[{"key":"x-user","value":"admin"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"group\": \"AB-\",\n  \"units\": 8,\n  \"threshold\": 3\n}","options":{"raw":{"language":"json"}}},"url":{"raw":"{{baseUrl}}/api/inventory","host":["{{baseUrl}}"],"path":["api","inventory"]}},
+      "response":[]
+    },
+    {
+      "name":"4. Update inventory (PUT)",
+      "request":{"method":"PUT","header":[{"key":"x-user","value":"admin"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"group\": \"AB-\",\n  \"units\": 12,\n  \"threshold\": 4\n}","options":{"raw":{"language":"json"}}},"url":{"raw":"{{baseUrl}}/api/inventory/{{inventoryId}}","host":["{{baseUrl}}"],"path":["api","inventory","{{inventoryId}}"]}},
+      "response":[]
+    },
+    {
+      "name":"5. Delete inventory (DELETE)",
+      "request":{"method":"DELETE","header":[{"key":"x-user","value":"admin"}],"url":{"raw":"{{baseUrl}}/api/inventory/{{inventoryId}}","host":["{{baseUrl}}"],"path":["api","inventory","{{inventoryId}}"]}},
+      "response":[]
+    }
+  ]
+}
